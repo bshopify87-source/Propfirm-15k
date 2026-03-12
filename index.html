@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Challenge Tracker — $15,000</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:    #07101f;
+  --navy2:   #0d1a2e;
+  --navy3:   #132238;
+  --gold:    #c9a84c;
+  --gold-l:  #f0d080;
+  --gold-d:  #9a7a2e;
+  --silver:  #8fa0b8;
+  --cream:   #f4edd8;
+  --green:   #1a9a52;
+  --green-l: #d0f5e4;
+  --red:     #c03030;
+  --red-l:   #fadadA;
+  --orange:  #d08020;
+  --orange-l:#fdecd0;
+  --blue:    #2a6dba;
+  --blue-l:  #d0e8ff;
+  --purple:  #7a3dba;
+  --border:  rgba(201,168,76,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--navy);color:var(--cream);font-family:'Lato',sans-serif;font-weight:300;min-height:100vh;
+  background-image:radial-gradient(ellipse at 10% 0%,rgba(201,168,76,0.07) 0%,transparent 50%),
+  radial-gradient(ellipse at 90% 100%,rgba(42,109,186,0.07) 0%,transparent 50%);}
+
+/* HEADER */
+.header{background:linear-gradient(180deg,#040c18,var(--navy2));border-bottom:1px solid var(--border);
+  padding:0 24px;height:60px;display:flex;align-items:center;gap:16px;
+  position:sticky;top:0;z-index:100;box-shadow:0 4px 24px rgba(0,0,0,0.6);flex-wrap:wrap;}
+.logo{font-family:'Cinzel',serif;font-size:0.95rem;color:var(--gold-l);letter-spacing:2px;white-space:nowrap;}
+.logo small{display:block;font-family:'Lato',sans-serif;font-size:0.62rem;color:var(--silver);letter-spacing:3px;font-weight:300;}
+.header-right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.phase-badge{padding:5px 14px;border-radius:20px;font-size:0.7rem;font-weight:700;letter-spacing:1px;font-family:'Cinzel',serif;white-space:nowrap;}
+.badge-recovery{background:rgba(122,61,186,0.2);border:1px solid var(--purple);color:#c89aff;}
+.badge-phase1{background:rgba(201,168,76,0.15);border:1px solid var(--gold);color:var(--gold-l);}
+.badge-phase2{background:rgba(42,109,186,0.15);border:1px solid var(--blue);color:#80b8ff;}
+.badge-funded{background:rgba(26,154,82,0.15);border:1px solid var(--green);color:#80ffb8;}
+.badge-protected{background:rgba(208,128,32,0.2);border:1px solid var(--orange);color:#ffcc80;}
+.btn-reset{padding:5px 12px;background:rgba(192,48,48,0.12);border:1px solid rgba(192,48,48,0.35);
+  color:#ff8080;border-radius:6px;font-size:0.7rem;cursor:pointer;}
+
+/* MAIN */
+.main{max-width:1280px;margin:0 auto;padding:24px 18px 80px;}
+
+/* ROADMAP */
+.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:24px;
+  border-radius:14px;overflow:hidden;border:1px solid var(--border);}
+@media(max-width:700px){.roadmap{grid-template-columns:repeat(2,1fr);}}
+.road-step{padding:16px 18px;background:var(--navy2);position:relative;border-right:1px solid var(--border);}
+.road-step:last-child{border-right:none;}
+.road-step.done{background:rgba(26,154,82,0.07);}
+.road-step.active{background:rgba(201,168,76,0.07);border-top:2px solid var(--gold);}
+.road-step.active-recovery{background:rgba(122,61,186,0.07);border-top:2px solid var(--purple);}
+.road-num{font-family:'Cinzel',serif;font-size:0.6rem;color:var(--silver);letter-spacing:2px;margin-bottom:5px;}
+.road-title{font-size:0.8rem;font-weight:700;color:var(--cream);margin-bottom:3px;}
+.road-target{font-size:0.72rem;color:var(--silver);}
+.road-status{font-size:0.7rem;font-weight:700;margin-top:6px;}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;}
+.kcard{background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.kcard-label{font-size:0.62rem;color:var(--silver);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:5px;}
+.kcard-val{font-size:1.5rem;font-weight:700;font-family:'Cinzel',serif;}
+.kcard-sub{font-size:0.68rem;color:var(--silver);margin-top:3px;}
+.vgold{color:var(--gold-l);} .vgreen{color:#4dffaa;} .vred{color:#ff6060;} .vorange{color:#ffb84d;} .vsilver{color:var(--silver);} .vblue{color:#80b8ff;} .vpurple{color:#c89aff;}
+
+/* ALERT */
+.alert{display:none;border-radius:10px;padding:12px 18px;margin-bottom:18px;font-size:0.85rem;align-items:center;gap:10px;}
+.alert.show{display:flex;}
+.alert-danger{background:rgba(192,48,48,0.15);border:1px solid rgba(192,48,48,0.5);color:#ffaaaa;}
+.alert-warning{background:rgba(208,128,32,0.12);border:1px solid rgba(208,128,32,0.4);color:#ffcc80;}
+.alert-info{background:rgba(122,61,186,0.12);border:1px solid rgba(122,61,186,0.4);color:#c89aff;}
+.alert-success{background:rgba(26,154,82,0.12);border:1px solid rgba(26,154,82,0.4);color:#80ffb8;}
+
+/* GAUGES */
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+@media(max-width:860px){.gauges{grid-template-columns:1fr 1fr;}}
+@media(max-width:540px){.gauges{grid-template-columns:1fr;}}
+.gauge-card{background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:18px;}
+.gauge-title{font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:1px;color:var(--gold);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;}
+.gauge-title span{font-family:'Lato',sans-serif;font-size:0.7rem;color:var(--silver);font-weight:300;letter-spacing:0;}
+.gauge-track{height:20px;background:rgba(255,255,255,0.05);border-radius:10px;overflow:hidden;position:relative;margin-bottom:6px;}
+.gauge-fill{height:100%;border-radius:10px;transition:width 0.6s cubic-bezier(.4,0,.2,1);position:relative;}
+.gfill-recovery{background:linear-gradient(90deg,var(--purple),#c89aff);}
+.gfill-profit{background:linear-gradient(90deg,var(--green),#4dffaa);}
+.gfill-loss{background:linear-gradient(90deg,#4dffaa,var(--orange),var(--red));}
+.gauge-pct{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:0.7rem;font-weight:700;color:white;white-space:nowrap;}
+.gauge-marks{display:flex;justify-content:space-between;font-size:0.62rem;color:var(--silver);margin-top:3px;}
+.gauge-info{margin-top:10px;font-size:0.75rem;color:var(--silver);}
+.gauge-info strong{color:var(--cream);}
+
+/* RISK BOX */
+.risk-box{background:var(--navy3);border:2px solid var(--gold);border-radius:14px;padding:18px 22px;
+  margin-bottom:20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.risk-main{flex:0 0 auto;text-align:center;}
+.risk-title{font-family:'Cinzel',serif;font-size:0.7rem;color:var(--gold);letter-spacing:1px;margin-bottom:4px;}
+.risk-val{font-size:2.2rem;font-weight:700;font-family:'Cinzel',serif;color:var(--gold-l);}
+.risk-sub{font-size:0.7rem;color:var(--silver);margin-top:2px;}
+.risk-rules{display:flex;flex-direction:column;gap:8px;flex:1;}
+.rule{display:flex;align-items:flex-start;gap:10px;padding:8px 14px;border-radius:8px;font-size:0.76rem;line-height:1.5;}
+.rule-on{border:1px solid rgba(201,168,76,0.35);background:rgba(201,168,76,0.08);}
+.rule-off{border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);opacity:0.4;}
+.rule-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.dot-purple{background:var(--purple);}
+.dot-gold{background:var(--gold);}
+.dot-orange{background:var(--orange);}
+
+/* CONSECUTIVE LOSSES */
+.consec-box{background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:20px;}
+.consec-title{font-family:'Cinzel',serif;font-size:0.72rem;color:var(--gold);letter-spacing:1px;margin-bottom:10px;}
+.consec-dots{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.consec-dot{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,0.1);
+  display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;
+  transition:all 0.3s;}
+.cdot-loss{background:var(--red);border-color:var(--red);color:white;}
+.cdot-empty{background:rgba(255,255,255,0.04);color:var(--silver);}
+.consec-label{font-size:0.75rem;color:var(--silver);margin-left:8px;}
+.consec-label.danger{color:#ff8080;font-weight:700;}
+
+/* ADD TRADE */
+.add-card{background:var(--navy2);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px;}
+.add-title{font-family:'Cinzel',serif;font-size:0.82rem;color:var(--gold);letter-spacing:1px;margin-bottom:14px;}
+.add-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin-bottom:12px;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:0.62rem;color:var(--silver);text-transform:uppercase;letter-spacing:1px;}
+.fg input,.fg select{background:var(--navy3);border:1px solid var(--border);border-radius:7px;
+  color:var(--cream);padding:8px 10px;font-family:'Lato',sans-serif;font-size:0.83rem;transition:border 0.2s;}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--gold);}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+.btn-submit{padding:9px 24px;background:var(--gold);color:var(--navy);border:none;border-radius:7px;
+  font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:1px;cursor:pointer;font-weight:700;transition:all 0.2s;}
+.btn-submit:hover{background:var(--gold-l);}
+.add-msg{font-size:0.8rem;color:var(--green);}
+
+/* TABLE */
+.table-card{background:var(--navy2);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.table-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.table-title{font-family:'Cinzel',serif;font-size:0.82rem;color:var(--gold);letter-spacing:1px;}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.8rem;}
+thead tr{background:rgba(0,0,0,0.3);}
+thead th{padding:9px 9px;color:var(--gold);font-size:0.67rem;letter-spacing:1px;text-transform:uppercase;font-weight:700;white-space:nowrap;border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid rgba(255,255,255,0.04);transition:background 0.15s;}
+tbody tr:hover{background:rgba(255,255,255,0.03);}
+tbody td{padding:9px 9px;white-space:nowrap;color:var(--cream);}
+.check-wrap{display:flex;align-items:center;justify-content:center;gap:5px;}
+.check-box{width:22px;height:22px;border-radius:5px;border:2px solid;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:0.78rem;transition:all 0.2s;user-select:none;}
+.cwin{border-color:var(--green);background:rgba(26,154,82,0.1);}
+.cwin.on{background:var(--green);color:white;}
+.closs{border-color:var(--red);background:rgba(192,48,48,0.1);}
+.closs.on{background:var(--red);color:white;}
+.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:0.68rem;font-weight:700;}
+.blong{background:var(--green-l);color:var(--green);}
+.bshort{background:var(--red-l);color:var(--red);}
+.bwin{background:var(--green-l);color:var(--green);}
+.bloss{background:var(--red-l);color:var(--red);}
+.bpend{background:var(--orange-l);color:var(--orange);}
+.brec{background:rgba(122,61,186,0.15);color:#c89aff;border:1px solid rgba(122,61,186,0.3);}
+.pos{color:#4dffaa;font-weight:700;} .neg{color:#ff6060;font-weight:700;}
+.btn-del{background:none;border:1px solid rgba(192,48,48,0.3);color:var(--red);border-radius:5px;padding:2px 7px;font-size:0.7rem;cursor:pointer;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;padding:10px 20px;border-radius:10px;
+  font-size:0.8rem;font-weight:700;z-index:500;opacity:0;transition:opacity 0.3s;
+  pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,0.4);color:white;}
+#toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">PROP FIRM — $15,000<small>CHALLENGE TRACKER</small></div>
+  <div class="header-right">
+    <div class="phase-badge badge-recovery" id="hBadge">🔄 RÉCUPÉRATION</div>
+    <button class="btn-reset" onclick="resetData()">🗑️ Reset</button>
+  </div>
+</header>
+
+<div id="toast"></div>
+
+<div class="main">
+
+  <!-- ROADMAP -->
+  <div class="roadmap" id="roadmap">
+    <div class="road-step active-recovery" id="r0">
+      <div class="road-num">ÉTAPE 0</div>
+      <div class="road-title">🔄 Récupération</div>
+      <div class="road-target">$13,893 → $15,000 · $50/trade</div>
+      <div class="road-status vpurple" id="r0s">En cours...</div>
+    </div>
+    <div class="road-step" id="r1">
+      <div class="road-num">ÉTAPE 1</div>
+      <div class="road-title">⚡ Phase 1</div>
+      <div class="road-target">+$1,200 (8%) · $150/trade</div>
+      <div class="road-status vsilver" id="r1s">En attente</div>
+    </div>
+    <div class="road-step" id="r2">
+      <div class="road-num">ÉTAPE 2</div>
+      <div class="road-title">🔵 Phase 2</div>
+      <div class="road-target">+$750 (5%) · $150/trade</div>
+      <div class="road-status vsilver" id="r2s">En attente</div>
+    </div>
+    <div class="road-step" id="r3">
+      <div class="road-num">ÉTAPE 3</div>
+      <div class="road-title">🏆 Financé</div>
+      <div class="road-target">Capital réel débloqué</div>
+      <div class="road-status vsilver" id="r3s">En attente</div>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="alert alert-danger" id="alertDanger"><span>🚨</span><span id="alertDangerMsg"></span></div>
+  <div class="alert alert-warning" id="alertWarning"><span>⚠️</span><span id="alertWarningMsg"></span></div>
+  <div class="alert alert-info"   id="alertInfo"   ><span>💜</span><span id="alertInfoMsg"></span></div>
+  <div class="alert alert-success" id="alertSuccess"><span>✅</span><span id="alertSuccessMsg"></span></div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kcard"><div class="kcard-label">Capital actuel</div><div class="kcard-val vgold" id="kCap">$13,893</div></div>
+    <div class="kcard"><div class="kcard-label">P&L session</div><div class="kcard-val" id="kPnl">$0</div><div class="kcard-sub" id="kPnlPct">0.00%</div></div>
+    <div class="kcard"><div class="kcard-label">Drawdown utilisé</div><div class="kcard-val vorange" id="kDD">$1,107</div><div class="kcard-sub" id="kDDLeft">$393 restants</div></div>
+    <div class="kcard"><div class="kcard-label">Trades</div><div class="kcard-val vgold" id="kTot">0</div></div>
+    <div class="kcard"><div class="kcard-label">Win Rate</div><div class="kcard-val" id="kWR">—</div></div>
+    <div class="kcard"><div class="kcard-label">Wins / Losses</div><div class="kcard-val"><span class="vgreen" id="kW">0</span><span class="vsilver">W / </span><span class="vred" id="kL">0</span><span class="vsilver">L</span></div></div>
+    <div class="kcard"><div class="kcard-label">Pertes consécutives</div><div class="kcard-val" id="kConsec">0</div><div class="kcard-sub" id="kConsecSub">—</div></div>
+    <div class="kcard"><div class="kcard-label">Phase actuelle</div><div class="kcard-val" id="kPhase" style="font-size:1rem;">Récupération</div></div>
+  </div>
+
+  <!-- GAUGES -->
+  <div class="gauges">
+
+    <div class="gauge-card">
+      <div class="gauge-title">RÉCUPÉRATION <span id="gRecLabel">$13,893 / $15,000</span></div>
+      <div class="gauge-track">
+        <div class="gauge-fill gfill-recovery" id="gRecFill" style="width:0%">
+          <span class="gauge-pct" id="gRecPct">0%</span>
+        </div>
+      </div>
+      <div class="gauge-marks"><span>$13,893</span><span>$14,447</span><span>$15,000</span></div>
+      <div class="gauge-info">Récupéré : <strong id="gRecDone">$0</strong> · Restant : <strong id="gRecLeft">$1,107</strong></div>
+    </div>
+
+    <div class="gauge-card">
+      <div class="gauge-title">PROGRESSION PROFIT <span id="gProfLabel">Phase 1 — $1,200</span></div>
+      <div class="gauge-track">
+        <div class="gauge-fill gfill-profit" id="gProfFill" style="width:0%">
+          <span class="gauge-pct" id="gProfPct">0%</span>
+        </div>
+      </div>
+      <div class="gauge-marks"><span>$0</span><span id="gProfMid"></span><span id="gProfTarget"></span></div>
+      <div class="gauge-info">Réalisé : <strong id="gProfDone">$0</strong> · Restant : <strong id="gProfLeft">$1,200</strong></div>
+    </div>
+
+    <div class="gauge-card">
+      <div class="gauge-title">DRAWDOWN <span>Max $1,500</span></div>
+      <div class="gauge-track">
+        <div style="position:absolute;left:0;top:0;height:100%;width:73.8%;background:rgba(208,128,32,0.12);border-right:2px dashed rgba(208,128,32,0.5);"></div>
+        <div class="gauge-fill gfill-loss" id="gDDFill" style="width:73.8%">
+          <span class="gauge-pct" id="gDDPct">74%</span>
+        </div>
+      </div>
+      <div class="gauge-marks"><span style="color:var(--green)">$0</span><span style="color:var(--orange)">$1,107 ⚠️</span><span style="color:var(--red)">$1,500 ❌</span></div>
+      <div class="gauge-info">Utilisé : <strong id="gDDUsed" style="color:#ff6060;">$1,107</strong> · Marge : <strong id="gDDLeft" style="color:#4dffaa;">$393</strong></div>
+    </div>
+
+  </div>
+
+  <!-- RISK BOX -->
+  <div class="risk-box">
+    <div class="risk-main">
+      <div class="risk-title">RISQUE / TRADE</div>
+      <div class="risk-val" id="riskVal">$50</div>
+      <div class="risk-sub" id="riskSub">Mode Récupération</div>
+    </div>
+    <div class="risk-rules">
+      <div class="rule" id="rule0">
+        <div class="rule-dot dot-purple"></div>
+        <div><strong style="color:#c89aff;">🔄 Récupération</strong> — Capital &lt; $15,000 → <strong>$50/trade</strong> fixe jusqu'au retour à $15,000</div>
+      </div>
+      <div class="rule rule-off" id="rule1">
+        <div class="rule-dot dot-gold"></div>
+        <div><strong style="color:var(--gold-l);">⚡ Mode Normal</strong> — Capital ≥ $15,000 &amp; &lt;5 pertes consécutives → <strong>$150/trade</strong> ($15,000 ÷ 10)</div>
+      </div>
+      <div class="rule rule-off" id="rule2">
+        <div class="rule-dot dot-orange"></div>
+        <div><strong style="color:#ffcc80;">🛡️ Mode Protégé</strong> — 5 pertes consécutives atteintes → <strong>$75/trade</strong> ($750 ÷ 10) jusqu'à la fin</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERTES CONSECUTIVES -->
+  <div class="consec-box" id="consecBox">
+    <div class="consec-title">🔴 PERTES CONSÉCUTIVES — Seuil d'alerte : 5</div>
+    <div class="consec-dots" id="consecDots"></div>
+  </div>
+
+  <!-- ADD TRADE -->
+  <div class="add-card">
+    <div class="add-title">➕ ENREGISTRER UN TRADE</div>
+    <div class="add-grid">
+      <div class="fg"><label>Date</label><input type="date" id="f_date"></div>
+      <div class="fg"><label>Paire</label>
+        <select id="f_pair">
+          <option>AUD/SGD</option><option>AUD/USD</option>
+          <option>NZD/SGD</option><option>NZD/USD</option>
+          <option>EUR/SGD</option><option>EUR/USD</option>
+          <option>GBP/SGD</option><option>GBP/USD</option>
+        </select>
+      </div>
+      <div class="fg"><label>Sens</label>
+        <select id="f_sens"><option>LONG</option><option>SHORT</option></select>
+      </div>
+      <div class="fg"><label>Setup</label>
+        <select id="f_setup">
+          <option>Break & Retest</option><option>Pin Bar HTF</option>
+          <option>OB Haussier</option><option>OB Baissier</option>
+          <option>FVG + Structure</option><option>CHoCH + BOS</option>
+          <option>Rejet HTF</option><option>Liquidité Buy</option>
+          <option>Liquidité Sell</option><option>Ordre Institutionnel</option>
+        </select>
+      </div>
+      <div class="fg"><label>Résultat ($)</label>
+        <input type="number" id="f_result" placeholder="ex: 150 ou -150" step="0.01">
+      </div>
+      <div class="fg"><label>Statut</label>
+        <select id="f_status"><option>WIN</option><option>LOSS</option><option>EN COURS</option></select>
+      </div>
+      <div class="fg"><label>Pips</label>
+        <input type="number" id="f_pips" placeholder="ex: 45">
+      </div>
+      <div class="fg"><label>Note /10</label>
+        <input type="number" id="f_note" min="1" max="10" placeholder="8">
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:0;">
+      <label>Commentaire</label>
+      <input type="text" id="f_comment" placeholder="Analyse, leçon, contexte...">
+    </div>
+    <div class="btn-row">
+      <button class="btn-submit" onclick="addTrade()">💾 Enregistrer</button>
+      <span class="add-msg" id="addMsg"></span>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">📋 JOURNAL DES TRADES</div>
+      <div style="font-size:0.75rem;color:var(--silver);" id="tStats"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>✓</th><th>Date</th><th>Paire</th><th>Sens</th>
+          <th>Setup</th><th>Résultat</th><th>Pips</th><th>Note</th>
+          <th>Commentaire</th><th>Mode</th><th></th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+// ── FIREBASE CONFIG ──
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, getDocs, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAV7XYXuz3tSCFywWNKYZir_hn59B2dfww",
+  authDomain: "journal-de-trading-forex.firebaseapp.com",
+  projectId: "journal-de-trading-forex",
+  storageBucket: "journal-de-trading-forex.appspot.com",
+  messagingSenderId: "474832192074",
+  appId: "1:474832192074:web/b072b58d1711ae2cfc9cb3"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ── CONFIG ──
+const CAPITAL_INITIAL  = 15000;
+const CAPITAL_START    = 13893;  // capital actuel au démarrage
+const MAX_DD           = 1500;   // drawdown max autorisé
+const PHASE1_TARGET    = 1200;   // 8% de 15000
+const PHASE2_TARGET    = 750;    // 5% de 15000
+const RISK_RECOVERY    = 50;     // mode récupération
+const RISK_NORMAL      = 150;    // 15000 ÷ 10
+const RISK_PROTECTED   = 75;     // 750 ÷ 10
+const CONSEC_THRESHOLD = 5;      // nb pertes consécutives pour mode protégé
+const STORAGE_KEY      = 'challenge_15k_data';
+
+let trades = [];
+let nextId = 1;
+let protectedModeActivated = false; // une fois activé, reste pour toujours
+
+// ── FIREBASE STORAGE ──
+async function save() {
+  try {
+    await setDoc(doc(db, 'propfirm_15k', 'data'), { trades, nextId, protectedModeActivated });
+  } catch(e) {
+    console.error('Firebase save error:', e);
+  }
+}
+async function load() {
+  try {
+    const { getDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+    const snap = await getDoc(doc(db, 'propfirm_15k', 'data'));
+    if (snap.exists()) {
+      const d = snap.data();
+      trades = d.trades||[]; nextId = d.nextId||1; protectedModeActivated = d.protectedModeActivated||false;
+      return true;
+    }
+  } catch(e) { console.error('Firebase load error:', e); }
+  return false;
+}
+
+// ── CALCULATIONS ──
+function sessionPnl()   { return trades.filter(t=>t.status!=='EN COURS').reduce((s,t)=>s+t.result,0); }
+function totalLoss()    { return Math.abs(trades.filter(t=>t.result<0).reduce((s,t)=>s+t.result,0)); }
+function totalProfit()  { return trades.filter(t=>t.result>0).reduce((s,t)=>s+t.result,0); }
+function currentCapital(){ return CAPITAL_START + sessionPnl(); }
+function ddUsed()       { return Math.max(0, CAPITAL_INITIAL - currentCapital()); }
+function wins()         { return trades.filter(t=>t.status==='WIN').length; }
+function losses()       { return trades.filter(t=>t.status==='LOSS').length; }
+
+function consecLosses() {
+  let count = 0;
+  for (let i = trades.length-1; i>=0; i--) {
+    if (trades[i].status==='LOSS') count++;
+    else if (trades[i].status==='WIN') break;
+  }
+  return count;
+}
+
+function getPhase() {
+  const cap = currentCapital();
+  const profit = totalProfit();
+  if (cap < CAPITAL_INITIAL) return 'recovery';
+  if (profit >= PHASE1_TARGET + PHASE2_TARGET) return 'funded';
+  if (profit >= PHASE1_TARGET) return 'phase2';
+  return 'phase1';
+}
+
+function getRisk() {
+  const phase = getPhase();
+  if (phase === 'recovery') return RISK_RECOVERY;
+  if (protectedModeActivated) return RISK_PROTECTED;
+  return RISK_NORMAL;
+}
+
+function getRiskMode() {
+  const phase = getPhase();
+  if (phase === 'recovery') return 'recovery';
+  if (protectedModeActivated) return 'protected';
+  return 'normal';
+}
+
+// ── RENDER ──
+function render() {
+  const cap    = currentCapital();
+  const pnl    = sessionPnl();
+  const dd     = ddUsed();
+  const ddLeft = MAX_DD - dd;
+  const phase  = getPhase();
+  const risk   = getRisk();
+  const mode   = getRiskMode();
+  const consec = consecLosses();
+  const w = wins(), l = losses(), tot = trades.length;
+  const wr = (w+l)>0 ? (w/(w+l)*100).toFixed(1)+'%' : '—';
+  const profit = totalProfit();
+
+  // Check if protected mode should activate
+  if (consec >= CONSEC_THRESHOLD && phase !== 'recovery') {
+    protectedModeActivated = true;
+  }
+
+  // ── KPIs ──
+  document.getElementById('kCap').textContent   = '$'+cap.toFixed(0);
+  document.getElementById('kCap').className     = 'kcard-val '+(cap>=CAPITAL_INITIAL?'vgold':'vpurple');
+  document.getElementById('kPnl').textContent   = (pnl>=0?'+':'')+'$'+Math.abs(pnl).toFixed(0);
+  document.getElementById('kPnl').className     = 'kcard-val '+(pnl>=0?'vgreen':'vred');
+  document.getElementById('kPnlPct').textContent= (pnl>=0?'+':'')+(pnl/CAPITAL_INITIAL*100).toFixed(2)+'%';
+  document.getElementById('kDD').textContent    = '$'+dd.toFixed(0);
+  document.getElementById('kDD').className      = 'kcard-val '+(dd>=MAX_DD?'vred':dd>=MAX_DD*0.7?'vorange':'vgreen');
+  document.getElementById('kDDLeft').textContent= '$'+Math.max(ddLeft,0).toFixed(0)+' restants';
+  document.getElementById('kTot').textContent   = tot;
+  document.getElementById('kWR').textContent    = wr;
+  document.getElementById('kWR').className      = 'kcard-val '+(w>=l&&(w+l)>0?'vgreen':'vred');
+  document.getElementById('kW').textContent     = w;
+  document.getElementById('kL').textContent     = l;
+  document.getElementById('kConsec').textContent= consec;
+  document.getElementById('kConsec').className  = 'kcard-val '+(consec>=CONSEC_THRESHOLD?'vred':consec>=3?'vorange':'vgreen');
+  document.getElementById('kConsecSub').textContent = consec>=CONSEC_THRESHOLD?'🛡️ Mode Protégé actif':consec>=3?`⚠️ ${CONSEC_THRESHOLD-consec} avant protégé`:'Normal';
+
+  const phaseLabels = {recovery:'🔄 Récupération', phase1:'⚡ Phase 1', phase2:'🔵 Phase 2', funded:'🏆 Financé'};
+  document.getElementById('kPhase').textContent = phaseLabels[phase];
+
+  // ── GAUGES ──
+  // Recovery gauge
+  const recDone = Math.max(0, cap - CAPITAL_START);
+  const recTotal = CAPITAL_INITIAL - CAPITAL_START; // 1107
+  const recPct = Math.min(recDone/recTotal*100, 100);
+  document.getElementById('gRecFill').style.width = recPct+'%';
+  document.getElementById('gRecPct').textContent  = recPct.toFixed(0)+'%';
+  document.getElementById('gRecLabel').textContent= '$'+cap.toFixed(0)+' / $15,000';
+  document.getElementById('gRecDone').textContent = '$'+recDone.toFixed(0);
+  document.getElementById('gRecLeft').textContent = '$'+Math.max(recTotal-recDone,0).toFixed(0);
+
+  // Profit gauge (phases 1 & 2)
+  const pTarget = phase==='phase2' ? PHASE2_TARGET : PHASE1_TARGET;
+  const pDone   = phase==='phase2' ? Math.min(Math.max(profit-PHASE1_TARGET,0), PHASE2_TARGET)
+                : Math.min(profit, PHASE1_TARGET);
+  const pPct    = cap < CAPITAL_INITIAL ? 0 : Math.min(pDone/pTarget*100, 100);
+  document.getElementById('gProfFill').style.width = pPct+'%';
+  document.getElementById('gProfPct').textContent  = pPct.toFixed(0)+'%';
+  document.getElementById('gProfLabel').textContent= phase==='phase2'?'Phase 2 — $750':'Phase 1 — $1,200';
+  document.getElementById('gProfMid').textContent  = phase==='phase2'?'$375':'$600';
+  document.getElementById('gProfTarget').textContent= phase==='phase2'?'$750':'$1,200';
+  document.getElementById('gProfDone').textContent = '$'+pDone.toFixed(0);
+  document.getElementById('gProfLeft').textContent = '$'+Math.max(pTarget-pDone,0).toFixed(0);
+
+  // DD gauge
+  const ddPct = Math.min(dd/MAX_DD*100, 100);
+  document.getElementById('gDDFill').style.width  = ddPct+'%';
+  document.getElementById('gDDPct').textContent   = ddPct.toFixed(0)+'%';
+  document.getElementById('gDDUsed').textContent  = '$'+dd.toFixed(0);
+  document.getElementById('gDDLeft').textContent  = '$'+Math.max(ddLeft,0).toFixed(0);
+
+  // ── RISK BOX ──
+  document.getElementById('riskVal').textContent = '$'+risk;
+  const modeTxt = {recovery:'Mode Récupération · $50 fixe', normal:'Mode Normal · $15,000 ÷ 10', protected:'Mode Protégé · $750 ÷ 10'};
+  document.getElementById('riskSub').textContent = modeTxt[mode];
+  document.getElementById('rule0').className = 'rule '+(mode==='recovery'?'rule-on':'rule-off');
+  document.getElementById('rule1').className = 'rule '+(mode==='normal'?'rule-on':'rule-off');
+  document.getElementById('rule2').className = 'rule '+(mode==='protected'?'rule-on':'rule-off');
+
+  // ── CONSECUTIVE DOTS ──
+  const dots = document.getElementById('consecDots');
+  let dotsHtml = '';
+  for (let i=1; i<=CONSEC_THRESHOLD; i++) {
+    const filled = i <= consec;
+    dotsHtml += `<div class="consec-dot ${filled?'cdot-loss':'cdot-empty'}">${i}</div>`;
+  }
+  const label = consec >= CONSEC_THRESHOLD
+    ? `<span class="consec-label danger">🛡️ MODE PROTÉGÉ ACTIVÉ — $75/trade jusqu'à la fin</span>`
+    : consec >= 3
+    ? `<span class="consec-label" style="color:#ffcc80;">⚠️ ${CONSEC_THRESHOLD-consec} perte${CONSEC_THRESHOLD-consec>1?'s':''} de plus → mode protégé</span>`
+    : `<span class="consec-label">${consec} perte${consec>1?'s':''} consécutive${consec>1?'s':''}</span>`;
+  dots.innerHTML = dotsHtml + label;
+
+  // ── ALERTS ──
+  hideAllAlerts();
+  if (dd >= MAX_DD) {
+    showAlert('alertDanger', '🚨 DRAWDOWN MAX ATTEINT ($1,500) — Challenge terminé ! Contacte ta prop firm.');
+  } else if (phase === 'funded') {
+    showAlert('alertSuccess', '🏆 FÉLICITATIONS ! Les deux phases sont validées — compte financé débloqué !');
+  } else if (protectedModeActivated) {
+    showAlert('alertWarning', `🛡️ Mode Protégé actif — 5 pertes consécutives atteintes. Risque réduit à $75/trade jusqu'à la fin du challenge.`);
+  } else if (phase === 'recovery' && ddLeft <= 100) {
+    showAlert('alertDanger', `🚨 ATTENTION — Il ne te reste que $${ddLeft.toFixed(0)} de marge ! Sois très prudent.`);
+  } else if (phase === 'recovery') {
+    showAlert('alertInfo', `🔄 Mode Récupération — Capital actuel : $${cap.toFixed(0)} · Risque : $50/trade · Reste $${(CAPITAL_INITIAL-cap).toFixed(0)} à récupérer.`);
+  }
+
+  // ── ROADMAP ──
+  ['r0','r1','r2','r3'].forEach(id => {
+    document.getElementById(id).className = 'road-step';
+  });
+  if (phase==='recovery') {
+    document.getElementById('r0').classList.add('active-recovery');
+    document.getElementById('r0s').textContent = `$${cap.toFixed(0)} / $15,000`;
+    document.getElementById('r0s').className = 'road-status vpurple';
+  } else if (phase==='phase1') {
+    document.getElementById('r0').classList.add('done');
+    document.getElementById('r0s').textContent = '✅ Récupéré !';
+    document.getElementById('r0s').className = 'road-status vgreen';
+    document.getElementById('r1').classList.add('active');
+    document.getElementById('r1s').textContent = `+$${pDone.toFixed(0)} / $1,200`;
+    document.getElementById('r1s').className = 'road-status vgold';
+  } else if (phase==='phase2') {
+    document.getElementById('r0').classList.add('done');
+    document.getElementById('r1').classList.add('done');
+    document.getElementById('r0s').textContent = '✅ Récupéré !'; document.getElementById('r0s').className='road-status vgreen';
+    document.getElementById('r1s').textContent = '✅ Validée !';  document.getElementById('r1s').className='road-status vgreen';
+    document.getElementById('r2').classList.add('active');
+    document.getElementById('r2s').textContent = `+$${pDone.toFixed(0)} / $750`;
+    document.getElementById('r2s').className = 'road-status vblue';
+  } else if (phase==='funded') {
+    ['r0','r1','r2','r3'].forEach(id => document.getElementById(id).classList.add('done'));
+    document.getElementById('r0s').textContent='✅'; document.getElementById('r0s').className='road-status vgreen';
+    document.getElementById('r1s').textContent='✅ Validée !'; document.getElementById('r1s').className='road-status vgreen';
+    document.getElementById('r2s').textContent='✅ Validée !'; document.getElementById('r2s').className='road-status vgreen';
+    document.getElementById('r3s').textContent='🏆 FINANCÉ !'; document.getElementById('r3s').className='road-status vgold';
+  }
+
+  // ── HEADER BADGE ──
+  const badge = document.getElementById('hBadge');
+  const badgeMap = {
+    recovery: ['🔄 RÉCUPÉRATION','badge-recovery'],
+    phase1:   [protectedModeActivated?'🛡️ PROTÉGÉ — P1':'⚡ PHASE 1', protectedModeActivated?'badge-protected':'badge-phase1'],
+    phase2:   [protectedModeActivated?'🛡️ PROTÉGÉ — P2':'🔵 PHASE 2', protectedModeActivated?'badge-protected':'badge-phase2'],
+    funded:   ['🏆 FINANCÉ','badge-funded'],
+  };
+  badge.textContent = badgeMap[phase][0];
+  badge.className = 'phase-badge '+badgeMap[phase][1];
+
+  // ── TABLE ──
+  renderTable();
+  document.getElementById('tStats').textContent =
+    `${tot} trade${tot!==1?'s':''} · ${w}W/${l}L · Session : ${pnl>=0?'+':''}$${Math.abs(pnl).toFixed(0)}`;
+}
+
+function hideAllAlerts() {
+  ['alertDanger','alertWarning','alertInfo','alertSuccess'].forEach(id => {
+    document.getElementById(id).classList.remove('show');
+  });
+}
+function showAlert(id, msg) {
+  const el = document.getElementById(id);
+  el.querySelector('span:last-child').textContent = msg;
+  el.classList.add('show');
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tbody');
+  if (!trades.length) {
+    tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:28px;color:var(--silver);font-style:italic;">Aucun trade enregistré</td></tr>`;
+    return;
+  }
+  // Calculate phase at time of each trade
+  let runCap = CAPITAL_START;
+  let runProtected = false;
+  let runConsec = 0;
+  const tradeModes = {};
+  for (const t of trades) {
+    const inRecovery = runCap < CAPITAL_INITIAL;
+    tradeModes[t.id] = inRecovery ? 'recovery' : (runProtected ? 'protected' : 'normal');
+    if (t.status === 'LOSS') { runCap += t.result; runConsec++; }
+    else if (t.status === 'WIN') { runCap += t.result; runConsec = 0; }
+    if (runConsec >= CONSEC_THRESHOLD && !inRecovery) runProtected = true;
+  }
+
+  tbody.innerHTML = [...trades].reverse().map(t => {
+    const m = tradeModes[t.id];
+    const modeBadge = m==='recovery'?`<span class="badge brec">Récup.</span>`
+                    : m==='protected'?`<span class="badge" style="background:rgba(208,128,32,0.15);color:#ffcc80;border:1px solid rgba(208,128,32,0.3);">Protégé</span>`
+                    : `<span class="badge bwin" style="background:rgba(201,168,76,0.12);color:var(--gold);">Normal</span>`;
+    return `
+    <tr>
+      <td style="color:var(--silver);font-size:0.72rem;">#${t.id}</td>
+      <td><div class="check-wrap">
+        <div class="check-box cwin ${t.status==='WIN'?'on':''}" onclick="toggleStatus(${t.id},'WIN')">✓</div>
+        <div class="check-box closs ${t.status==='LOSS'?'on':''}" onclick="toggleStatus(${t.id},'LOSS')">✗</div>
+      </div></td>
+      <td style="color:var(--silver);font-size:0.78rem;">${t.date}</td>
+      <td><strong>${t.pair}</strong></td>
+      <td><span class="badge ${t.sens==='LONG'?'blong':'bshort'}">${t.sens}</span></td>
+      <td style="font-size:0.76rem;">${t.setup}</td>
+      <td class="${t.result>0?'pos':t.result<0?'neg':''}">${t.result>0?'+':''}$${Math.abs(t.result).toFixed(0)}</td>
+      <td class="${t.pips>0?'pos':t.pips<0?'neg':''}" style="font-size:0.78rem;">${t.pips>0?'+':''}${t.pips}</td>
+      <td style="color:var(--gold);font-size:0.78rem;">${t.note}/10</td>
+      <td style="font-size:0.76rem;color:var(--silver);max-width:140px;white-space:normal;">${t.comment||'—'}</td>
+      <td>${modeBadge}</td>
+      <td><button class="btn-del" onclick="deleteTrade(${t.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── ACTIONS ──
+async function addTrade() {
+  const result = parseFloat(document.getElementById('f_result').value) || 0;
+  const t = {
+    id:      nextId++,
+    date:    document.getElementById('f_date').value || new Date().toISOString().split('T')[0],
+    pair:    document.getElementById('f_pair').value,
+    sens:    document.getElementById('f_sens').value,
+    setup:   document.getElementById('f_setup').value,
+    result:  result,
+    status:  document.getElementById('f_status').value,
+    pips:    parseInt(document.getElementById('f_pips').value) || 0,
+    note:    parseInt(document.getElementById('f_note').value) || 5,
+    comment: document.getElementById('f_comment').value,
+  };
+  trades.push(t);
+  await save();
+  ['f_result','f_pips','f_note','f_comment'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('addMsg').textContent='✅ Enregistré !';
+  setTimeout(()=>document.getElementById('addMsg').textContent='', 2000);
+  showToast('💾 Trade sauvegardé', '#1a9a52');
+  render();
+}
+
+async function toggleStatus(id, status) {
+  const t = trades.find(x=>x.id===id);
+  if (!t) return;
+  t.status = t.status===status ? 'EN COURS' : status;
+  if (t.status==='WIN'  && t.result<0) t.result = Math.abs(t.result);
+  if (t.status==='LOSS' && t.result>0) t.result = -Math.abs(t.result);
+  await save(); render();
+}
+
+async function deleteTrade(id) {
+  trades = trades.filter(t=>t.id!==id);
+  // Recalculate protected mode from scratch
+  protectedModeActivated = false;
+  let runConsec = 0;
+  let pastRecovery = false;
+  for (const t of trades) {
+    if (currentCapital() >= CAPITAL_INITIAL) pastRecovery = true;
+    if (t.status==='LOSS') runConsec++;
+    else if (t.status==='WIN') runConsec = 0;
+    if (runConsec >= CONSEC_THRESHOLD && pastRecovery) protectedModeActivated = true;
+  }
+  await save(); render();
+}
+
+async function resetData() {
+  if (confirm('⚠️ Réinitialiser toutes les données ? Action irréversible.')) {
+    trades = []; nextId = 1; protectedModeActivated = false;
+    await save();
+    render(); showToast('🗑️ Réinitialisé', '#c03030');
+  }
+}
+
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color||'#1a9a52';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+// ── INIT ──
+document.getElementById('f_date').value = new Date().toISOString().split('T')[0];
+(async () => {
+  const loaded = await load();
+  render();
+  if (loaded && trades.length > 0) showToast(`✅ ${trades.length} trade${trades.length>1?'s':''} chargé${trades.length>1?'s':''}`, '#1a9a52');
+})();
+
+// Expose functions globally
+window.addTrade = addTrade;
+window.deleteTrade = deleteTrade;
+window.toggleStatus = toggleStatus;
+window.resetData = resetData;
+</script>
+</body>
+</html>
